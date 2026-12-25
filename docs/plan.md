@@ -12,8 +12,10 @@ Start with Understand when the user says "continue". Complete one stage at a tim
 
 ## 1. Understand
 
-- [ ] **Map the user journey.** Done when the problem and the flow from adding a bill to receiving a reminder are documented, including missing or unreadable bill details.
-- [ ] **Identify decisions that affect scope.** Done when open questions about date handling, warranties, shop matching, and calendar behavior are recorded, and any answers needed to define the first version are confirmed with the user.
+See [the user journey and first-version decisions](understand.md).
+
+- [x] **Map the user journey.** Done when the problem and the flow from adding a bill to receiving a reminder are documented, including missing or unreadable bill details.
+- [x] **Identify decisions that affect scope.** Done when the first-version defaults for dates, warranties, shop matching, and calendar targeting are recorded, including which calendar behavior Plan must verify.
 
 ## 2. Plan
 

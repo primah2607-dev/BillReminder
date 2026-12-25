@@ -15,12 +15,14 @@ A shopper discovered a defect after buying a dress. The bill was in a WhatsApp c
 
 The website has no login or server for bill data. Adding a calendar event and downloading a backup are user-initiated actions. Automatic WhatsApp reading, bill unlocking, and a native app are outside the first version.
 
-## Decisions before Plan
+## First-version decisions
 
-| Topic | Proposed first-version behavior or open question |
+| Topic | First-version behavior |
 | --- | --- |
 | Return dates | Use an explicit deadline on the bill when available. For a policy stated in days, count the day after purchase as day one. Show the result for review. |
 | Unknown dates | Let the shopper save a bill with an unknown deadline. Enable the calendar action once there is a known deadline. |
 | Warranties | Let the shopper enter or correct a warranty duration or an explicit end date during review. Calculate a deadline only when the required information is present. |
 | Shop matching | Suggest a saved policy only for the same reviewed shop name, ignoring case and extra spaces. Leave differently spelled names for the shopper to resolve. |
-| Calendar | Confirm the first phone, browser, and calendar app with the user. In Plan, verify that the target app can accept both alerts and document what happens when one alert time has already passed. |
+| Calendar | Use Android with Chrome and Google Calendar as the initial planning target. In Plan, verify that the calendar flow can preserve both alerts and document what happens when one alert time has already passed. |
+
+Codex selected these defaults after the user asked to continue. Calendar compatibility is a condition to verify in Plan.
