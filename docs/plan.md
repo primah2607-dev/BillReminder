@@ -1,0 +1,74 @@
+# BillReminder plan
+
+The project started after the founder discovered a defect in a dress. By the time she found and unlocked the bill in WhatsApp, the return window had closed.
+
+Bills arrive through WhatsApp, SMS, email, or paper. Finding a bill after its return window closes is too late. BillReminder gives users one place on their device to save a bill and act on its deadlines.
+
+The first version is a mobile-friendly, local-only website. Users supply their own bill photos or screenshots. Automatic WhatsApp reading, bill unlocking, and a native mobile app are outside this version.
+
+## Working cadence
+
+Start with Understand when the user says "continue". Complete one stage at a time, or one milestone at a time in Build. At each checkpoint, run the relevant checks, make focused commits, and add a row to docs/evidence.md with the date, stage or milestone, model and effort, why chosen, what the user asked, result, what the user corrected, and a GitHub link to the work commit. Ask the user for missing evidence. Push the work and evidence, share verification steps, recommend a model and effort for the next checkpoint, and wait for "continue".
+
+## 1. Understand
+
+- [ ] **Map the user journey.** Done when the problem and the flow from adding a bill to receiving a reminder are documented, including missing or unreadable bill details.
+- [ ] **Identify decisions that affect scope.** Done when open questions about date handling, warranties, shop matching, and calendar behavior are recorded, and any answers needed to define the first version are confirmed with the user.
+
+## 2. Plan
+
+- [ ] **Define acceptance criteria.** Done when the supported inputs, review flow, deadline calculations, reminders, list ordering, search, and backup each have a concrete expected outcome.
+- [ ] **Choose the local architecture.** Done when the plan identifies how bill reading, photos and records, and backup generation stay on the device, and how the site can be hosted without a backend or login.
+- [ ] **Plan calendar compatibility and tests.** Done when target browsers and calendar apps are identified, there is a way to verify both alerts in those apps, and each Build milestone has a test plan using fictional fixtures.
+
+## 3. Design
+
+- [ ] **Sketch the main screens.** Done when mobile layouts show adding a photo, reviewing extracted fields, entering a missing return period, and seeing saved bills.
+- [ ] **Design the states and actions.** Done when the designs cover unreadable images, missing dates, previously saved shop periods, upcoming and expired deadlines, calendar export, search, and backup download.
+- [ ] **Check usability.** Done when the layouts account for readable labels, keyboard access, and touch controls, with made-up shops and bills in all mockups.
+
+## 4. Build
+
+### Milestone 1. Add and save a bill
+
+- [ ] **Set up the site and tests.** Done when the mobile-friendly site and automated test command run locally.
+- [ ] **Add a photo or screenshot and a review form.** Done when users can select a bill image, preview it, and review or edit the bill fields before saving.
+- [ ] **Save locally.** Done when a reviewed bill and its image survive a reload on the same device, and tests cover saving and validation.
+
+### Milestone 2. Read bills and remember shop periods
+
+- [ ] **Extract visible fields on-device.** Done when tests with made-up bills verify extraction of the shop, purchase date, amount, and return period when shown, and the review flow handles unreadable or missing values.
+- [ ] **Ask for and remember missing return periods.** Done when the user can confirm a period, later bills from the same shop offer that value for review, and tests verify that periods are never guessed or carried over from a different shop.
+
+### Milestone 3. Calculate deadlines and add reminders
+
+- [ ] **Calculate return and warranty deadlines.** Done when reviewed inputs produce the last return date and, when applicable, the warranty deadline, with tests covering the date rules agreed in Plan.
+- [ ] **Add the one-tap calendar action.** Done when the action creates or hands off a calendar event for the selected deadline with alerts 3 days and 1 day before, automated tests verify the event data, and the supported calendar apps are checked for both alerts.
+
+### Milestone 4. Organize, search, and back up bills
+
+- [ ] **Order the bill list.** Done when bills ending soon appear first and tests cover bills with two deadlines, expired deadlines, and missing deadlines.
+- [ ] **Add search.** Done when users can find saved bills by shop name and tests cover matches and empty results.
+- [ ] **Add backup download.** Done when users can download their saved records and images together from the device, and tests verify the download contents.
+
+## 5. Test
+
+- [ ] **Run the full suite.** Done when tests for every feature pass or any remaining failures are documented and resolved before publishing.
+- [ ] **Check the complete mobile flow.** Done when a made-up bill can be added, reviewed, saved, found, and backed up in the supported mobile browsers, with deadline order and both calendar alerts verified.
+- [ ] **Verify local-only data handling.** Done when checks confirm that bill images and fields stay on the device through reading, storage, and backup generation.
+
+## 6. Review
+
+- [ ] **Review the first version against the acceptance criteria.** Done when issues are recorded and release blockers are fixed and retested.
+- [ ] **Update the README.** Done when it explains how to run and test the site, describes local storage and reminder behavior, and credits Claude for helping with the idea and planning and Codex for building the project.
+- [ ] **Check release materials.** Done when fixtures and screenshots use made-up shops and bills, and the release changes contain no real bills, phone numbers, or secrets.
+
+## 7. Publish
+
+- [ ] **Publish the static site.** Done when the site is available at the agreed URL over HTTPS without a backend or login.
+- [ ] **Verify the published build.** Done when a mobile smoke test with a made-up bill covers saving across reloads, deadlines, calendar handoff, search, and backup download. Record the live URL and verification steps.
+
+## 8. Automate
+
+- [ ] **Run tests on every GitHub push.** Done when a GitHub Actions workflow uses the project's test command and a pushed commit produces a verified run.
+- [ ] **Add the release-check skill.** Done when a skill under .agents/skills documents reproducible release checks and those checks are exercised on the published site.
