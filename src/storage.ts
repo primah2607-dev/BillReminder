@@ -54,6 +54,30 @@ export async function listPolicies(): Promise<Map<string, ShopPolicy>> {
   }
 }
 
+export async function recordExport(id: string, kind: 'return' | 'warranty', date: string): Promise<void> {
+  const database = await openDatabase();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction(store, 'readwrite');
+      const bills = transaction.objectStore(store);
+      const request = bills.get(id);
+      request.onsuccess = () => {
+        const bill: Bill | undefined = request.result;
+        if (!bill) {
+          transaction.abort();
+          return;
+        }
+        bill.exportedDates = { ...bill.exportedDates, [kind]: date };
+        bills.put(bill);
+      };
+      transaction.oncomplete = () => resolve();
+      transaction.onabort = () => reject(transaction.error);
+    });
+  } finally {
+    database.close();
+  }
+}
+
 export async function listBills(): Promise<Bill[]> {
   const database = await openDatabase();
   try {

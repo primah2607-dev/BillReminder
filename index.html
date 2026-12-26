@@ -89,6 +89,7 @@
                 <label for="return-date">Last return date</label>
                 <input id="return-date" name="returnDate" type="date" disabled />
               </div>
+              <p id="return-preview" class="deadline" role="status"></p>
             </fieldset>
             <fieldset>
               <legend>Warranty</legend>
@@ -117,7 +118,9 @@
                 <label for="warranty-date">Warranty end date</label>
                 <input id="warranty-date" name="warrantyDate" type="date" disabled />
               </div>
+              <p id="warranty-preview" class="deadline" role="status"></p>
             </fieldset>
+            <p id="calendar-warning" role="status"></p>
             <p id="save-error" class="error" role="alert"></p>
             <button id="save-bill" type="submit">Save bill</button>
           </form>
@@ -132,6 +135,7 @@
           <button id="mark-delivered" type="button" hidden>Mark as delivered</button>
         </div>
         <dl id="bill-details"></dl>
+        <div id="deadlines"></div>
         <img id="saved-image" alt="Saved bill photo" />
         <button id="view-saved" class="secondary" type="button">View full photo</button>
       </section>

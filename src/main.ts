@@ -3,6 +3,8 @@ import { describePeriod, readBillDetails, shopKey, shopPolicy, today, type Bill,
 import { checkBillImage } from './images';
 import { listBills, listPolicies, saveBill } from './storage';
 import { createReader } from './reader';
+import { deadlines, deadlineLabel } from './deadlines';
+import { renderDeadlines, changedEvents } from './reminders';
 
 function byId<T extends HTMLElement>(id: string): T {
   return document.getElementById(id) as T;
@@ -68,6 +70,26 @@ function updatePolicyFields(): void {
   setGroup('return-date-field', returnType.value === 'date');
   setGroup('warranty-duration-field', warrantyType.value === 'duration');
   setGroup('warranty-date-field', warrantyType.value === 'date');
+  updatePreview();
+}
+
+function updatePreview(): void {
+  const returnPreview = byId('return-preview');
+  const warrantyPreview = byId('warranty-preview');
+  const warning = byId('calendar-warning');
+  warning.textContent = '';
+  try {
+    const details = readBillDetails(new FormData(form));
+    const dates = deadlines(details);
+    returnPreview.textContent = dates.return ? 'Last return date · ' + displayDate(dates.return)
+      : details.returnPolicy.kind === 'delivery' ? 'Waiting for delivery' : 'Return date unknown';
+    warrantyPreview.textContent = dates.warranty ? 'Warranty ends · ' + displayDate(dates.warranty)
+      : details.warranty.kind === 'none' ? '' : 'Warranty date unknown';
+    if (editing) warning.textContent = changedEvents(editing, dates);
+  } catch {
+    returnPreview.textContent = '';
+    warrantyPreview.textContent = '';
+  }
 }
 
 function clearDraft(): void {
@@ -127,6 +149,7 @@ function showBill(bill: Bill): void {
   mark.onclick = () => editBill(bill, true);
   const details = byId('bill-details');
   details.replaceChildren();
+  renderDeadlines(byId('deadlines'), bill, displayDate);
   for (const [label, value] of rows) {
     const term = document.createElement('dt');
     term.textContent = label;
@@ -193,6 +216,15 @@ async function refreshLibrary(message = ''): Promise<void> {
       button.setAttribute('aria-label', 'View bill from ' + heading.textContent);
       button.addEventListener('click', () => showBill(bill));
       item.append(heading, summary);
+      const dates = deadlines(bill);
+      for (const kind of ['return', 'warranty'] as const) {
+        const date = dates[kind];
+        if (!date) continue;
+        const row = document.createElement('p');
+        row.textContent = (kind === 'return' ? 'Return' : 'Warranty') + ' · ' + displayDate(date)
+          + ' · ' + deadlineLabel(date, today());
+        item.append(row);
+      }
       if (bill.returnPolicy.kind === 'delivery' && !bill.returnPolicy.deliveryDate) {
         const status = document.createElement('p');
         status.textContent = 'Waiting for delivery';
@@ -285,6 +317,7 @@ returnType.addEventListener('change', () => {
   updatePolicyFields();
 });
 warrantyType.addEventListener('change', updatePolicyFields);
+form.addEventListener('input', updatePreview);
 byId('view-preview').addEventListener('click', () => openViewer(reviewUrl));
 byId('view-saved').addEventListener('click', () => openViewer(savedUrl));
 viewer.addEventListener('close', () => fullImage.removeAttribute('src'));
@@ -311,10 +344,17 @@ form.addEventListener('submit', async (event) => {
     const newPeriod = shopPolicy(details.returnPolicy);
     const remember = !editing || shopKey(editing.shop) !== shopKey(details.shop)
       || !oldPeriod || !newPeriod || describePeriod(oldPeriod) !== describePeriod(newPeriod);
-    await saveBill({ ...details, image: selectedImage, id: draftId, savedAt: editing?.savedAt ?? Date.now() }, remember);
+    const warning = editing ? changedEvents(editing, deadlines(details)) : '';
+    await saveBill({
+      ...details,
+      image: selectedImage,
+      id: draftId,
+      savedAt: editing?.savedAt ?? Date.now(),
+      exportedDates: editing?.exportedDates,
+    }, remember);
     clearDraft();
     showScreen('library');
-    await refreshLibrary('Bill saved.');
+    await refreshLibrary(warning ? 'Bill saved. ' + warning : 'Bill saved.');
   } catch {
     saveError.textContent = 'The bill could not be saved. Your draft is still here. Try again.';
   } finally {

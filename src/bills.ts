@@ -48,6 +48,7 @@ export interface Bill extends BillDetails {
   id: string;
   savedAt: number;
   image: Blob;
+  exportedDates?: Partial<Record<'return' | 'warranty', string>>;
 }
 
 export function calendarDate(value: string): string | null {

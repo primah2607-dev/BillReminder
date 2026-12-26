@@ -50,8 +50,11 @@ See [the mobile design](design.md).
 
 ### Milestone 3. Calculate deadlines and add reminders
 
-- [ ] **Calculate return and warranty deadlines.** Done when exact dates, purchase-based periods, and confirmed delivery dates produce the expected deadlines. Tests cover one calendar month, early delivery, and recalculation after edits. A pending delivery has no calculated return deadline or return alert.
-- [ ] **Add the one-tap calendar action.** Done when the action creates or hands off a calendar event for the selected deadline with alerts 3 days and 1 day before, automated tests verify the event data, and the supported calendar apps are checked for both alerts.
+- [x] **Calculate return and warranty deadlines.** Done when exact dates, purchase-based periods, and confirmed delivery dates produce the expected deadlines. Tests cover one calendar month, early delivery, and recalculation after edits. A pending delivery has no calculated return deadline or return alert.
+- [x] **Implement the browser handoff.** Done when one tap requests sharing of the selected all-day event, an independent parser verifies the two alerts, and tests cover missed alerts, canceled and blocked sharing, and edits after sharing.
+- [ ] **Verify the one-tap calendar action.** Done when the action creates or hands off a calendar event for the selected deadline with alerts 3 days and 1 day before, automated tests verify the event data, and the supported calendar apps are checked for both alerts.
+
+See [calendar compatibility and the pending device check](implementation-plan.md#calendar-compatibility).
 
 ### Milestone 4. Organize, search, and back up bills
 

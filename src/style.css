@@ -62,6 +62,11 @@ fieldset {
 fieldset .field, fieldset .field-pair { margin-top: 0.65rem; }
 fieldset p, fieldset button { margin-bottom: 0.75rem; }
 #reading-status:empty { display: none; }
+.deadline { font-weight: 650; margin-top: 0.75rem; }
+.deadline:empty, #calendar-warning:empty { display: none; }
+#deadlines section { display: grid; gap: 0.6rem; margin-block: 1rem; padding-block: 1rem; border-top: 1px solid #bac6bd; }
+#deadlines button { justify-self: start; }
+#calendar-warning, .calendar-warning { color: #854400; }
 form, .review-layout, .preview { display: grid; gap: 1rem; }
 .preview { align-content: start; }
 .preview input { margin-top: -0.65rem; }
