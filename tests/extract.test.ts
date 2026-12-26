@@ -22,6 +22,18 @@ describe('bill text suggestions', () => {
     expect(extractBill('Total invoice value: 630.00\nNet payable amount: 600.00').amount).toBeUndefined();
   });
 
+  it('recognizes matching final values with different decimal precision and a currency in words', () => {
+    const bill = extractBill([
+      'P Q ] (@) Original For Recipient',
+      'Total invoice value: 821.4',
+      'Net payable amount: 821.40',
+      'Total in words: Eight Hundred and Twenty One Rupees and Forty Paise Only',
+    ].join('\n'));
+    expect(bill.amount).toBe('821.40');
+    expect(bill.currency).toBe('INR');
+    expect(bill.shop).toBeUndefined();
+  });
+
   it('reads a printed return period and a labeled total', () => {
     expect(extractBill('Fern Kite Outfitters\nDate: 15 Mar 2027\nTotal: INR 1,290.00\nReturns within 1 month'))
       .toMatchObject({

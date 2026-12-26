@@ -70,10 +70,14 @@ function readAmount(lines: string[]): Pick<Suggestions, 'amount' | 'currency'> {
     if (!match || !/^\d+(?:,\d{3})*(?:\.\d{1,2})?$/.test(match[1])) continue;
     // A row of tax columns is not a single labeled amount.
     if (/\d/.test(line.slice(0, match.index))) continue;
-    values.add(match[1].replace(/,/g, ''));
+    const [whole, fraction = ''] = match[1].replace(/,/g, '').split('.');
+    values.add(whole + '.' + fraction.padEnd(2, '0'));
     const code = line.match(/\b(INR|USD|GBP|EUR)\b/i);
     if (code) currencies.add(code[1].toUpperCase());
     else if (/₹|\bRs\.?/i.test(line)) currencies.add('INR');
+  }
+  if (lines.some(line => /^total in words\b.*\brupees?\b.*\bpaise\b/i.test(line))) {
+    currencies.add('INR');
   }
   if (values.size !== 1 || currencies.size > 1) return {};
   return { amount: [...values][0], currency: [...currencies][0] };
@@ -86,7 +90,7 @@ export function extractBill(text: string): Suggestions {
   const heading = shop ? shop.split(':').slice(1).join(':').trim()
     : lines[0]?.split(/\b(?:original for recipient|tax invoice|invoice no\.?|invoice number)\b/i)[0].trim();
   if (heading && /[a-z]/i.test(heading) && !/^(invoice|receipt|tax|bill|date|total|return|purchase|order)\b/i.test(heading)
-      && !/\d{4}|[₹$]/.test(heading)) {
+      && !/\d{4}|[₹$@[\]]/.test(heading)) {
     result.shop = heading;
   }
 
