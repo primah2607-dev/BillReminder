@@ -27,9 +27,11 @@ See [the implementation plan](implementation-plan.md).
 
 ## 3. Design
 
-- [ ] **Sketch the main screens.** Done when mobile layouts show adding a photo, reviewing extracted fields, entering a missing return period, and seeing saved bills.
-- [ ] **Design the states and actions.** Done when the designs cover unreadable images, missing dates, previously saved shop periods, upcoming and expired deadlines, calendar export, search, and backup download.
-- [ ] **Check usability.** Done when the layouts account for readable labels, keyboard access, and touch controls, with made-up shops and bills in all mockups.
+See [the mobile design](design.md).
+
+- [x] **Sketch the main screens.** Done when mobile layouts show adding a photo, reviewing extracted fields, entering a missing return period, and seeing saved bills.
+- [x] **Design the states and actions.** Done when the designs cover unreadable images, missing dates, previously saved shop periods, upcoming and expired deadlines, calendar export, search, and backup download.
+- [x] **Check usability.** Done when the layouts account for readable labels, keyboard access, and touch controls, with made-up shops and bills in all mockups.
 
 ## 4. Build
 
