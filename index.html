@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f6f1" />
+    <title>BillReminder</title>
+  </head>
+  <body>
+    <main>
+      <section id="library" aria-labelledby="library-heading">
+        <header class="toolbar">
+          <h1 id="library-heading" tabindex="-1">BillReminder</h1>
+          <button id="add-bill" type="button">Add bill</button>
+        </header>
+        <p id="library-status" role="status"></p>
+        <ul id="bill-list" aria-label="Saved bills"></ul>
+      </section>
+
+      <section id="upload" aria-labelledby="upload-heading" hidden>
+        <button class="back" type="button" data-back>Back to bills</button>
+        <h1 id="upload-heading" tabindex="-1">Add a bill</h1>
+        <label for="bill-image">Choose a screenshot or photo</label>
+        <p id="image-help" class="muted">JPEG, PNG or WebP</p>
+        <input id="bill-image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="image-help" />
+        <p id="upload-error" class="error" role="alert"></p>
+      </section>
+
+      <section id="review" aria-labelledby="review-heading" hidden>
+        <button class="back" type="button" data-back>Back to bills</button>
+        <h1 id="review-heading" tabindex="-1">Review bill</h1>
+        <div class="review-layout">
+          <div class="preview">
+            <img id="review-image" alt="Preview of the bill you selected" />
+            <button id="view-preview" class="secondary" type="button">View full photo</button>
+            <label for="replacement-image">Replace photo</label>
+            <input id="replacement-image" type="file" accept="image/jpeg,image/png,image/webp" />
+            <p id="replacement-error" class="error" role="alert"></p>
+          </div>
+          <form id="bill-form">
+            <div class="field">
+              <label for="shop">Shop</label>
+              <input id="shop" name="shop" type="text" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="purchase-date">Purchase date</label>
+              <input id="purchase-date" name="purchaseDate" type="date" />
+            </div>
+            <div class="field-pair">
+              <div class="field">
+                <label for="amount">Amount</label>
+                <input id="amount" name="amount" type="number" min="0" step="0.01" inputmode="decimal" />
+              </div>
+              <div class="field">
+                <label for="currency">Currency code</label>
+                <input id="currency" name="currency" type="text" pattern="[A-Za-z]{3}" maxlength="3"
+                  autocomplete="off" aria-describedby="currency-help" />
+                <small id="currency-help">For example, INR</small>
+              </div>
+            </div>
+            <fieldset>
+              <legend>Return policy</legend>
+              <label for="return-type">How is the return policy stated?</label>
+              <select id="return-type" name="returnType">
+                <option value="unknown">I don’t know yet</option>
+                <option value="days">Days from purchase</option>
+                <option value="date">Exact last return date</option>
+              </select>
+              <div class="field" id="return-days-field" hidden>
+                <label for="return-days">Return period in days</label>
+                <input id="return-days" name="returnDays" type="number" min="0" step="1" inputmode="numeric" disabled />
+              </div>
+              <div class="field" id="return-date-field" hidden>
+                <label for="return-date">Last return date</label>
+                <input id="return-date" name="returnDate" type="date" disabled />
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Warranty</legend>
+              <label for="warranty-type">How is the warranty stated?</label>
+              <select id="warranty-type" name="warrantyType">
+                <option value="unknown">Unknown</option>
+                <option value="none">No warranty</option>
+                <option value="duration">Duration from purchase</option>
+                <option value="date">Exact end date</option>
+              </select>
+              <div class="field-pair" id="warranty-duration-field" hidden>
+                <div class="field">
+                  <label for="warranty-length">Warranty length</label>
+                  <input id="warranty-length" name="warrantyLength" type="number" min="1" step="1" inputmode="numeric" disabled />
+                </div>
+                <div class="field">
+                  <label for="warranty-unit">Warranty unit</label>
+                  <select id="warranty-unit" name="warrantyUnit" disabled>
+                    <option value="days">Days</option>
+                    <option value="months">Months</option>
+                    <option value="years">Years</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field" id="warranty-date-field" hidden>
+                <label for="warranty-date">Warranty end date</label>
+                <input id="warranty-date" name="warrantyDate" type="date" disabled />
+              </div>
+            </fieldset>
+            <p id="save-error" class="error" role="alert"></p>
+            <button id="save-bill" type="submit">Save bill</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="details" aria-labelledby="details-heading" hidden>
+        <button class="back" type="button" data-back>Back to bills</button>
+        <h1 id="details-heading" tabindex="-1"></h1>
+        <dl id="bill-details"></dl>
+        <img id="saved-image" alt="Saved bill photo" />
+        <button id="view-saved" class="secondary" type="button">View full photo</button>
+      </section>
+    </main>
+
+    <dialog id="photo-viewer" aria-labelledby="photo-heading">
+      <form method="dialog" class="toolbar">
+        <h2 id="photo-heading">Bill photo</h2>
+        <button class="secondary" autofocus>Close</button>
+      </form>
+      <img id="full-image" alt="Full-size bill photo" />
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
