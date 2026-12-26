@@ -39,6 +39,10 @@ test('reviews a bill and keeps its details and replacement image across a reload
   });
   await page.getByLabel('Choose a screenshot or photo').setInputFiles(await fictionalBill(page));
   await expect(page.getByRole('heading', { name: 'Review bill' })).toBeFocused();
+  const controls = page.locator('button:visible, input:visible, select:visible');
+  const heights = await controls.evaluateAll((elements) =>
+    elements.map((element) => element.getBoundingClientRect().height));
+  expect(Math.min(...heights)).toBeGreaterThanOrEqual(48);
   await page.getByLabel('Shop', { exact: true }).fill(shop);
   await page.getByLabel('Purchase date').fill('2027-03-15');
   await page.getByLabel('Amount', { exact: true }).fill('1290.00');
@@ -66,6 +70,7 @@ test('reviews a bill and keeps its details and replacement image across a reload
   await page.reload();
   await page.getByRole('button', { name: 'View bill from ' + shop }).click();
   await expect(page.getByRole('heading', { name: shop })).toBeVisible();
+  await expect(page.getByText('INR 1290.00', { exact: true })).toBeVisible();
   await expect(page.getByText('14 days from purchase')).toBeVisible();
   await expect(page.getByText('1 year from purchase')).toBeVisible();
   const saved = page.getByAltText('Saved bill photo');
@@ -123,4 +128,18 @@ test('leaves the draft available and retries an interrupted save', async ({ page
   await expect(page.getByRole('button', { name: 'View bill from ' + shop })).toHaveCount(1);
   await page.reload();
   await expect(page.getByRole('button', { name: 'View bill from ' + shop })).toHaveCount(1);
+});
+
+test('saves only the active policy fields and keeps unknown purchase details', async ({ page }) => {
+  await page.getByLabel('Choose a screenshot or photo').setInputFiles(await fictionalBill(page));
+  const policy = page.getByLabel('How is the return policy stated?');
+  await policy.selectOption('days');
+  await page.getByLabel('Return period in days').fill('14');
+  await policy.selectOption('date');
+  await page.getByLabel('Last return date').fill('2027-03-29');
+  await page.getByLabel('How is the warranty stated?').selectOption('none');
+  await page.getByRole('button', { name: 'Save bill' }).click();
+  await page.getByRole('button', { name: 'View bill from Unknown shop' }).click();
+  await expect(page.locator('#bill-details')).toBeVisible();
+  await expect(page.locator('#bill-details dd')).toHaveText(['Unknown', 'Unknown', 'Mar 29, 2027', 'No warranty']);
 });

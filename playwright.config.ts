@@ -5,6 +5,7 @@ export default defineConfig({
   testMatch: '**/*.spec.ts',
   use: {
     ...devices['Pixel 7'],
+    locale: 'en-US',
     viewport: { width: 320, height: 720 },
     baseURL: 'http://127.0.0.1:4173',
     channel: process.env.BILLREMINDER_BROWSER || undefined,

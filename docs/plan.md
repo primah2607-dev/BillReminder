@@ -37,9 +37,9 @@ See [the mobile design](design.md).
 
 ### Milestone 1. Add and save a bill
 
-- [ ] **Set up the site and tests.** Done when the mobile-friendly site and automated test command run locally.
-- [ ] **Add a photo or screenshot and a review form.** Done when users can select a bill image, preview it, and review or edit the bill fields before saving.
-- [ ] **Save locally.** Done when a reviewed bill and its image survive a reload on the same device, and tests cover saving and validation.
+- [x] **Set up the site and tests.** Done when the mobile-friendly site and automated test command run locally.
+- [x] **Add a photo or screenshot and a review form.** Done when users can select a bill image, preview it, and review or edit the bill fields before saving.
+- [x] **Save locally.** Done when a reviewed bill and its image survive a reload on the same device, and tests cover saving and validation.
 
 ### Milestone 2. Read bills and remember shop periods
 
@@ -58,6 +58,8 @@ See [the mobile design](design.md).
 - [ ] **Add backup download.** Done when users can download their saved records and images together from the device, and tests verify the download contents.
 
 ## 5. Test
+
+The Milestone 1 browser checks ran in Chrome with a mobile viewport. Repeat the photo picker, preview, touch target, and reload checks on Android when a device is available.
 
 - [ ] **Run the full suite.** Done when tests for every feature pass or any remaining failures are documented and resolved before publishing.
 - [ ] **Check the complete mobile flow.** Done when a made-up bill can be added, reviewed, saved, found, and backed up in the supported mobile browsers, with deadline order and both calendar alerts verified.
