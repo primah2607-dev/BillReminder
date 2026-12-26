@@ -19,9 +19,11 @@ See [the user journey and first-version decisions](understand.md).
 
 ## 2. Plan
 
-- [ ] **Define acceptance criteria.** Done when the supported inputs, review flow, deadline calculations, reminders, list ordering, search, and backup each have a concrete expected outcome.
-- [ ] **Choose the local architecture.** Done when the plan identifies how bill reading, photos and records, and backup generation stay on the device, and how the site can be hosted without a backend or login.
-- [ ] **Plan calendar compatibility and tests.** Done when target browsers and calendar apps are identified, there is a way to verify both alerts in those apps, and each Build milestone has a test plan using fictional fixtures.
+See [the implementation plan](implementation-plan.md).
+
+- [x] **Define acceptance criteria.** Done when the supported inputs, review flow, deadline calculations, reminders, list ordering, search, and backup each have a concrete expected outcome.
+- [x] **Choose the local architecture.** Done when the plan identifies how bill reading, photos and records, and backup generation stay on the device, and how the site can be hosted without a backend or login.
+- [x] **Plan calendar compatibility and tests.** Done when target browsers and calendar apps are identified, there is a way to verify both alerts in those apps, and each Build milestone has a test plan using fictional fixtures.
 
 ## 3. Design
 
