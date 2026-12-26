@@ -78,7 +78,7 @@ export function createReader(form: HTMLFormElement, updateFields: () => void) {
       const result = await readImage(image, controller.signal);
       if (current === controller) apply(result);
     } catch {
-      if (current === controller) status.textContent = 'Some details couldn’t be read. Enter them below.';
+      if (current === controller) status.textContent = 'The bill reader couldn’t start or finish. Try again or enter the details below.';
     } finally {
       clearTimeout(timer);
       if (current === controller) {

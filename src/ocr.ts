@@ -13,7 +13,7 @@ export async function readImage(image: Blob, signal: AbortSignal) {
   const opening = createWorker('eng', OEM.LSTM_ONLY, {
     workerPath,
     corePath,
-    langPath: new URL('.', languagePath).href,
+    langPath: new URL('.', new URL(languagePath, document.baseURI)).href,
     workerBlobURL: false,
     cacheMethod: 'write',
     errorHandler: failure.reject,

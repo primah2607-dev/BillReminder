@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { createServer } from 'vite';
 
 const shop = 'Fern Kite Outfitters';
 
@@ -40,6 +41,25 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByText('No bills yet.')).toBeVisible();
 });
 
+test('reads a PNG using the relative OCR asset URLs served by Vite in development', async ({ page }) => {
+  test.setTimeout(60000);
+  const server = await createServer({
+    logLevel: 'error',
+    server: { host: '127.0.0.1', port: 0, hmr: false },
+  });
+  try {
+    await server.listen();
+    await page.goto(server.resolvedUrls!.local[0]);
+    await addBill(page, [shop, 'Tax Invoice DATE: 22-12-2026', 'Total 600.00 30.00 630.00', 'TOTAL INVOICE VALUE: 630.00']);
+    await expect(page.locator('#reading-status')).toHaveText('Check the details against your bill.', { timeout: 25000 });
+    await expect(page.locator('#purchase-date')).toHaveValue('2026-12-22');
+    await expect(page.locator('#amount')).toHaveValue('630.00');
+    await expect(page.locator('#return-type')).toHaveValue('unknown');
+  } finally {
+    await server.close();
+  }
+});
+
 test('reads a fictional image on-device and keeps the printed period ahead of a saved suggestion', async ({ page }) => {
   test.setTimeout(60000);
   await manualBill(page);
@@ -71,7 +91,7 @@ test('keeps user changes when OCR fails and lets the user save manually', async 
   await page.route('**/*traineddata*.gz*', route => route.abort());
   await addBill(page, [shop]);
   await page.locator('#shop').fill('Paper Comet Goods');
-  await expect(page.locator('#reading-status')).toContainText('couldn’t be read');
+  await expect(page.locator('#reading-status')).toContainText('The bill reader couldn’t start or finish.');
   await expect(page.locator('#shop')).toHaveValue('Paper Comet Goods');
   await save(page);
 });

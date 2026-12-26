@@ -2,6 +2,26 @@ import { describe, expect, it } from 'vitest';
 import { extractBill } from '../src/extract';
 
 describe('bill text suggestions', () => {
+  it('reads a final invoice value separately from tax columns and an inline date', () => {
+    const bill = extractBill([
+      'Paper Comet Original For Recipient',
+      'Tax Invoice DATE: 22-12-2026',
+      'Total 600.00 30.00 630.00',
+      'Tax Summary',
+      'Total 30.00',
+      'TOTAL INVOICE VALUE: 630.00',
+      'NET PAYABLE AMOUNT: 630.00',
+    ].join('\n'));
+    expect(bill).toMatchObject({ shop: 'Paper Comet', purchaseDate: '2026-12-22', amount: '630.00' });
+    expect(bill.currency).toBeUndefined();
+    expect(bill.period).toBeUndefined();
+  });
+
+  it('leaves unclear table totals and conflicting final totals blank', () => {
+    expect(extractBill('Total 600.00 30.00 630.00').amount).toBeUndefined();
+    expect(extractBill('Total invoice value: 630.00\nNet payable amount: 600.00').amount).toBeUndefined();
+  });
+
   it('reads a printed return period and a labeled total', () => {
     expect(extractBill('Fern Kite Outfitters\nDate: 15 Mar 2027\nTotal: INR 1,290.00\nReturns within 1 month'))
       .toMatchObject({

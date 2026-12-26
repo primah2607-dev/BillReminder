@@ -57,33 +57,47 @@ function readPeriod(line: string): ShopPolicy | undefined {
   return { kind: /deliver/i.test(line) ? 'delivery' : 'days', days: count };
 }
 
+function readAmount(lines: string[]): Pick<Suggestions, 'amount' | 'currency'> {
+  const finalTotals = lines.filter(line =>
+    /^(?:net payable amount|amount payable|total invoice value|invoice total|grand total|amount paid|total paid|total amount)\b/i.test(line));
+  const ordinaryTotals = lines.filter(line => /^(?:total|amount)\b/i.test(line));
+  const candidates = finalTotals.length ? finalTotals : ordinaryTotals.length ? ordinaryTotals
+    : lines.filter(line => /^(?:INR|Rs\.?|₹|USD|EUR|GBP)\s*[\d,]/i.test(line));
+  const values = new Set<string>();
+  const currencies = new Set<string>();
+  for (const line of candidates) {
+    const match = line.match(/(?:^|[\s:₹])(\d[\d,]*(?:\.\d{1,2})?)\s*(?:INR|USD|EUR|GBP)?$/i);
+    if (!match || !/^\d+(?:,\d{3})*(?:\.\d{1,2})?$/.test(match[1])) continue;
+    // A row of tax columns is not a single labeled amount.
+    if (/\d/.test(line.slice(0, match.index))) continue;
+    values.add(match[1].replace(/,/g, ''));
+    const code = line.match(/\b(INR|USD|GBP|EUR)\b/i);
+    if (code) currencies.add(code[1].toUpperCase());
+    else if (/₹|\bRs\.?/i.test(line)) currencies.add('INR');
+  }
+  if (values.size !== 1 || currencies.size > 1) return {};
+  return { amount: [...values][0], currency: [...currencies][0] };
+}
+
 export function extractBill(text: string): Suggestions {
   const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   const result: Suggestions = {};
   const shop = lines.find(line => /^(shop|store|merchant|sold by)\s*:/i.test(line));
-  const heading = shop ? shop.split(':').slice(1).join(':').trim() : lines[0];
+  const heading = shop ? shop.split(':').slice(1).join(':').trim()
+    : lines[0]?.split(/\b(?:original for recipient|tax invoice|invoice no\.?|invoice number)\b/i)[0].trim();
   if (heading && /[a-z]/i.test(heading) && !/^(invoice|receipt|tax|bill|date|total|return|purchase|order)\b/i.test(heading)
       && !/\d{4}|[₹$]/.test(heading)) {
     result.shop = heading;
   }
 
-  const dates = lines.filter(line => /^(?:(?:purchase|invoice|bill)\s+)?date\b|^purchased\b/i.test(line));
+  const dates = lines.filter(line => /\b(?:(?:purchase|invoice|bill)\s+)?date\s*[:#-]|^purchased\b/i.test(line)
+    && !/\b(?:delivery|ship(?:ping)?|dispatch|return|warranty|due|expiry|order)\s+date\b/i.test(line));
   const candidates = dates.length ? dates : lines.filter(line =>
     !/return|deliver|warranty|due|expiry|ship|dispatch|order/i.test(line) && readDate(line));
   if (candidates.length === 1) result.purchaseDate = readDate(candidates[0]);
   if (candidates.length && !result.purchaseDate) result.ambiguousDate = true;
 
-  const totals = lines.filter(line => /^(?:grand total|amount paid|total paid|total amount|total|amount)\b/i.test(line));
-  const amounts = totals.length ? totals : lines.filter(line => /^(?:INR|Rs\.?|₹|USD|EUR|GBP)\s*[\d,]/i.test(line));
-  if (amounts.length === 1) {
-    const amount = amounts[0].match(/(?:^|[\s:₹])(\d[\d,]*(?:\.\d{1,2})?)\s*(?:INR|USD|EUR|GBP)?$/i);
-    if (amount && /^\d+(?:,\d{3})*(?:\.\d{1,2})?$/.test(amount[1])) {
-      result.amount = amount[1].replace(/,/g, '');
-      const code = amounts[0].match(/\b(INR|USD|GBP|EUR)\b/i);
-      if (code) result.currency = code[1].toUpperCase();
-      else if (/₹|\bRs\.?/i.test(amounts[0])) result.currency = 'INR';
-    }
-  }
+  Object.assign(result, readAmount(lines));
 
   const returns = lines.filter(line => /\breturns?\b/i.test(line));
   if (returns.length === 1) {
