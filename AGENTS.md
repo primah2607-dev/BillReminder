@@ -1,6 +1,6 @@
 # BillReminder contributor instructions
 
-BillReminder is a solo project for a one-month Codex challenge. It is a mobile-friendly website for keeping bill photos and screenshots together and getting reminders before return and warranty deadlines.
+BillReminder is a solo project for a one-month Codex challenge. It is a mobile-friendly website for keeping bill photos, screenshots, and PDFs together and getting reminders before return and warranty deadlines.
 
 ## Product rules
 

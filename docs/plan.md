@@ -4,7 +4,7 @@ The project started after the founder discovered a defect in a dress. By the tim
 
 Bills arrive through WhatsApp, SMS, email, or paper. Finding a bill after its return window closes is too late. BillReminder gives users one place on their device to save a bill and act on its deadlines.
 
-The first version is a mobile-friendly, local-only website. Users supply their own bill photos or screenshots. Automatic WhatsApp reading, bill unlocking, and a native mobile app are outside this version.
+The first version is a mobile-friendly, local-only website. Users supply their own bill photos, screenshots, or PDFs. Automatic WhatsApp reading, bill unlocking, and a native mobile app are outside this version.
 
 ## Working cadence
 
@@ -56,11 +56,17 @@ See [the mobile design](design.md).
 
 See [calendar compatibility and the pending device check](implementation-plan.md#calendar-compatibility).
 
-### Milestone 4. Organize, search, and back up bills
+### Milestone 4. Add PDF bills
+
+- [ ] **Select and preview a PDF.** Done when the bill picker accepts PDFs alongside images and the user can review each page on the device. Tests cover single-page and multi-page PDFs, corrupt files, and password-protected files. For locked files, offer an unlocked copy or a screenshot.
+- [ ] **Read the bill locally.** Done when digital invoices supply text directly and scanned pages use on-device OCR. Tests cover both formats, conflicting fields across pages, and manual entry when reading fails.
+- [ ] **Save and reopen the original PDF.** Done when the user can review, correct, and save the bill, then reopen and edit it after a reload. Tests verify that the original PDF bytes survive and existing image bills still work.
+
+### Milestone 5. Organize, search, and back up bills
 
 - [ ] **Order the bill list.** Done when bills ending soon appear first and tests cover bills with two deadlines, expired deadlines, and missing deadlines.
 - [ ] **Add search.** Done when users can find saved bills by shop name and tests cover matches and empty results.
-- [ ] **Add backup download.** Done when users can download their saved records and images together from the device, and tests verify the download contents.
+- [ ] **Add backup download.** Done when users can download their saved records, original images, and PDFs together from the device. Tests verify the contents and each record's link to its original file.
 
 ## 5. Test
 
@@ -68,7 +74,7 @@ The Milestone 1 browser checks ran in Chrome with a mobile viewport. Repeat the 
 
 - [ ] **Run the full suite.** Done when tests for every feature pass or any remaining failures are documented and resolved before publishing.
 - [ ] **Check the complete mobile flow.** Done when a made-up bill can be added, reviewed, saved, found, and backed up in the supported mobile browsers, with deadline order and both calendar alerts verified.
-- [ ] **Verify local-only data handling.** Done when checks confirm that bill images and fields stay on the device through reading, storage, and backup generation.
+- [ ] **Verify local-only data handling.** Done when checks confirm that bill files and fields stay on the device through reading, storage, and backup generation.
 
 ## 6. Review
 

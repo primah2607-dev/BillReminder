@@ -6,10 +6,10 @@ A shopper discovered a defect after buying a dress. The bill was in a WhatsApp c
 
 ## From bill to reminder
 
-1. **Add a copy.** The shopper selects a screenshot or a photo they already have. The website processes it on the device.
-2. **Review the bill.** Show the image beside the shop, purchase date, amount, and return period the site could read. Mark missing, ambiguous, or unreadable details for the shopper to fill in or correct before saving.
+1. **Add a copy.** The shopper selects a screenshot, photo, or unlocked PDF they already have. The website processes it on the device.
+2. **Review the bill.** Show the bill beside the shop, purchase date, amount, and return period the site could read. Mark missing, ambiguous, or unreadable details for the shopper to fill in or correct before saving.
 3. **Resolve a missing return period.** Ask the shopper for the policy. If they previously confirmed a period for that shop, show it as a suggested answer and let them confirm or correct it for this purchase. A policy printed on the current bill takes precedence over a saved suggestion. Keep the shopper's confirmed shop policy on the device for next time. A policy can vary by purchase, so a correction to one bill should never silently change deadlines on earlier bills.
-4. **Review deadlines and save.** Show the last return date and any warranty deadline supported by the reviewed information. If a date or term is missing, ask for it and leave the deadline unknown until the shopper supplies enough information. Keep the approved details and image on the device.
+4. **Review deadlines and save.** Show the last return date and any warranty deadline supported by the reviewed information. If a date or term is missing, ask for it and leave the deadline unknown until the shopper supplies enough information. Keep the approved details and original file on the device.
 5. **Add a reminder.** The shopper taps the calendar action for a known deadline. The event includes alerts 3 days and 1 day before. The calendar handles any confirmation and delivers the alerts it supports.
 6. **Find the bill again.** Put bills with the nearest upcoming deadline first, let the shopper search by shop, and provide a backup download from the device.
 

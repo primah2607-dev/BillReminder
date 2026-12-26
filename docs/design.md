@@ -36,12 +36,14 @@ On first use, show “No bills yet” and the Add bill action. When searching, m
 [ Back to bills ]
 Add a bill
 
-Choose a screenshot or photo
-JPEG, PNG or WebP
-[ Choose image                     ]
+Choose a screenshot, photo or PDF
+JPEG, PNG, WebP or PDF
+[ Choose file                      ]
 ```
 
-Use the phone's file picker and continue to Review as soon as a valid image is selected. For an unsupported or damaged file, keep the picker available and explain that the user can select another image. Canceling the picker returns to the same screen.
+Use the phone's file picker and continue to Review as soon as a valid file is selected. For an unsupported or damaged file, keep the picker available and explain that the user can select another file. Canceling the picker returns to the same screen.
+
+For PDFs, show the page number and controls to move between pages. Use **View PDF** and **Replace file** in place of the photo actions. For a locked PDF, show “Choose an unlocked PDF or a screenshot of the bill.”
 
 ## Review a bill
 
@@ -128,7 +130,7 @@ The **Add to calendar** action in this sketch assumes the compatibility gate pas
 
 ## Backup
 
-**Download backup** starts a ZIP export of all saved bills, photos, and remembered shop policies. Give inline status while the archive is prepared, then show that the download started or explain how to retry. Use an inline “No saved bills to back up” message on an empty library. Near the action, say “Bills are stored in this browser. Download a backup before clearing site data.”
+**Download backup** starts a ZIP export of all saved bills, original images and PDFs, and remembered shop policies. Give inline status while the archive is prepared, then show that the download started or explain how to retry. Use an inline “No saved bills to back up” message on an empty library. Near the action, say “Bills are stored in this browser. Download a backup before clearing site data.”
 
 ## Layout and interaction checks
 
@@ -136,4 +138,4 @@ The **Add to calendar** action in this sketch assumes the compatibility gate pas
 - Use a 16-pixel system sans-serif for body text and fields, 24 pixels for screen titles, and a 48-pixel minimum touch target. Primary actions use white on dark green. Use plain language and text for deadline states.
 - Use visible labels, native form controls where possible, and a visible keyboard focus ring. Keep keyboard order aligned with the layout. When leaving a screen, move focus to the destination heading. A photo viewer returns focus to its opener when closed.
 - Reserve inline space for validation. Announce OCR, save, export, and search result changes without shifting focus. Ensure that every action and status stays reachable at 200% zoom and with an on-screen keyboard.
-- Start Build Milestone 1 with the image picker, preview, manual review, and local save. Add OCR, remembered policies, editing, and delivery confirmation in Milestone 2, deadlines and calendar in Milestone 3, and list ordering, search, and backup in Milestone 4.
+- Start Build Milestone 1 with the image picker, preview, manual review, and local save. Add OCR, remembered policies, editing, and delivery confirmation in Milestone 2, deadlines and calendar in Milestone 3, PDF bills in Milestone 4, and list ordering, search, and backup in Milestone 5.
