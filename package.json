@@ -6,14 +6,22 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "prepreview": "npm run build",
+    "preview": "vite preview",
     "test": "vitest run && playwright test",
     "test:unit": "vitest run",
     "test:browser": "playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "7.0.0"
   }
 }

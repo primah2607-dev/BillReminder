@@ -1,24 +1,53 @@
-import type { Bill } from './bills';
+import { shopKey, shopPolicy, type Bill, type ShopPolicy } from './bills';
 
 const store = 'bills';
+const policies = 'policies';
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('billreminder', 1);
-    request.onupgradeneeded = () => request.result.createObjectStore(store, { keyPath: 'id' });
+    const request = indexedDB.open('billreminder', 2);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains(store)) database.createObjectStore(store, { keyPath: 'id' });
+      database.createObjectStore(policies);
+    };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
 }
 
-export async function saveBill(bill: Bill): Promise<void> {
+export async function saveBill(bill: Bill, remember: boolean): Promise<void> {
   const database = await openDatabase();
   try {
     await new Promise<void>((resolve, reject) => {
-      const transaction = database.transaction(store, 'readwrite');
+      const transaction = database.transaction([store, policies], 'readwrite');
       transaction.oncomplete = () => resolve();
       transaction.onabort = () => reject(transaction.error ?? new Error('Save was interrupted.'));
+      const policy = remember && shopPolicy(bill.returnPolicy);
+      const key = shopKey(bill.shop);
+      if (policy && key) transaction.objectStore(policies).put(policy, key);
       transaction.objectStore(store).put(bill);
+    });
+  } finally {
+    database.close();
+  }
+}
+
+export async function listPolicies(): Promise<Map<string, ShopPolicy>> {
+  const database = await openDatabase();
+  try {
+    return await new Promise((resolve, reject) => {
+      const transaction = database.transaction(policies);
+      const request = transaction.objectStore(policies).openCursor();
+      const results = new Map<string, ShopPolicy>();
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) return;
+        results.set(String(cursor.key), cursor.value);
+        cursor.continue();
+      };
+      transaction.oncomplete = () => resolve(results);
+      transaction.onabort = () => reject(transaction.error);
     });
   } finally {
     database.close();

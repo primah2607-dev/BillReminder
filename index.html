@@ -36,6 +36,8 @@
             <label for="replacement-image">Replace photo</label>
             <input id="replacement-image" type="file" accept="image/jpeg,image/png,image/webp" />
             <p id="replacement-error" class="error" role="alert"></p>
+            <p id="reading-status" role="status"></p>
+            <button id="manual-entry" class="secondary" type="button" hidden>Enter details manually</button>
           </div>
           <form id="bill-form">
             <div class="field">
@@ -60,15 +62,28 @@
             </div>
             <fieldset>
               <legend>Return policy</legend>
+              <p id="policy-help" class="muted">If the bill has no return policy, check the order page or ask the shop.</p>
+              <button id="suggestion" class="secondary" type="button" hidden></button>
               <label for="return-type">How is the return policy stated?</label>
               <select id="return-type" name="returnType">
                 <option value="unknown">I don’t know yet</option>
                 <option value="days">Days from purchase</option>
+                <option value="months">Months from purchase</option>
+                <option value="delivery">Days from delivery</option>
                 <option value="date">Exact last return date</option>
               </select>
               <div class="field" id="return-days-field" hidden>
                 <label for="return-days">Return period in days</label>
                 <input id="return-days" name="returnDays" type="number" min="0" step="1" inputmode="numeric" disabled />
+              </div>
+              <div class="field" id="return-months-field" hidden>
+                <label for="return-months">Return period in months</label>
+                <input id="return-months" name="returnMonths" type="number" min="1" step="1" inputmode="numeric" disabled />
+              </div>
+              <div class="field" id="delivery-field" hidden>
+                <label for="delivery-date">Actual delivery date</label>
+                <input id="delivery-date" name="deliveryDate" type="date" disabled />
+                <small>Leave blank until the order arrives.</small>
               </div>
               <div class="field" id="return-date-field" hidden>
                 <label for="return-date">Last return date</label>
@@ -112,6 +127,10 @@
       <section id="details" aria-labelledby="details-heading" hidden>
         <button class="back" type="button" data-back>Back to bills</button>
         <h1 id="details-heading" tabindex="-1"></h1>
+        <div class="toolbar">
+          <button id="edit-bill" class="secondary" type="button">Edit bill</button>
+          <button id="mark-delivered" type="button" hidden>Mark as delivered</button>
+        </div>
         <dl id="bill-details"></dl>
         <img id="saved-image" alt="Saved bill photo" />
         <button id="view-saved" class="secondary" type="button">View full photo</button>

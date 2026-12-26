@@ -43,10 +43,10 @@ See [the mobile design](design.md).
 
 ### Milestone 2. Read and edit bills, remember policies, and record delivery
 
-- [ ] **Extract visible fields on-device.** Done when tests with made-up bills verify extraction of the shop, purchase date, amount, and return period when shown, and the review flow handles unreadable or missing values.
-- [ ] **Ask for and remember missing return periods.** Done when the user can enter an exact deadline, days or calendar months from purchase, or days from delivery. Tests verify that a saved shop suggestion includes the unit and starting point, requires confirmation, and never copies a date from another bill.
-- [ ] **Edit saved bills.** Done when the user can reopen a bill, correct its details, and save changes to the same record. Tests cover older bills, cancellation, failed saves, and persistence after reload.
-- [ ] **Mark a bill as delivered.** Done when a delivery-based policy can be saved as **Waiting for delivery**. The user can confirm or correct the actual delivery date later. Tests verify that an estimated date never starts the return window.
+- [x] **Extract visible fields on-device.** Done when tests with made-up bills verify extraction of the shop, purchase date, amount, and return period when shown, and the review flow handles unreadable or missing values.
+- [x] **Ask for and remember missing return periods.** Done when the user can enter an exact deadline, days or calendar months from purchase, or days from delivery. Tests verify that a saved shop suggestion includes the unit and starting point, requires confirmation, and never copies a date from another bill.
+- [x] **Edit saved bills.** Done when the user can reopen a bill, correct its details, and save changes to the same record. Tests cover older bills, cancellation, failed saves, and persistence after reload.
+- [x] **Mark a bill as delivered.** Done when a delivery-based policy can be saved as **Waiting for delivery**. The user can confirm or correct the actual delivery date later. Tests verify that an estimated date never starts the return window.
 
 ### Milestone 3. Calculate deadlines and add reminders
 
@@ -61,7 +61,7 @@ See [the mobile design](design.md).
 
 ## 5. Test
 
-The Milestone 1 browser checks ran in Chrome with a mobile viewport. Repeat the photo picker, preview, touch target, and reload checks on Android when a device is available.
+The Milestone 1 browser checks ran in Chrome with a mobile viewport. Repeat the photo picker, preview, touch target, and reload checks on Android when a device is available. Milestone 2 also needs Android verification of OCR on clear and blurry photos and the delivery confirmation flow.
 
 - [ ] **Run the full suite.** Done when tests for every feature pass or any remaining failures are documented and resolved before publishing.
 - [ ] **Check the complete mobile flow.** Done when a made-up bill can be added, reviewed, saved, found, and backed up in the supported mobile browsers, with deadline order and both calendar alerts verified.

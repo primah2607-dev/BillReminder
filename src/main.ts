@@ -1,7 +1,8 @@
 import './style.css';
-import { readBillDetails, type Bill } from './bills';
+import { describePeriod, readBillDetails, shopKey, shopPolicy, today, type Bill, type ShopPolicy } from './bills';
 import { checkBillImage } from './images';
-import { listBills, saveBill } from './storage';
+import { listBills, listPolicies, saveBill } from './storage';
+import { createReader } from './reader';
 
 function byId<T extends HTMLElement>(id: string): T {
   return document.getElementById(id) as T;
@@ -24,7 +25,15 @@ const saveError = byId('save-error');
 const returnType = byId<HTMLSelectElement>('return-type');
 const warrantyType = byId<HTMLSelectElement>('warranty-type');
 
-let selectedImage: File | null = null;
+const shop = byId<HTMLInputElement>('shop');
+const deliveryDate = byId<HTMLInputElement>('delivery-date');
+const suggestion = byId<HTMLButtonElement>('suggestion');
+const reader = createReader(form, updatePolicyFields);
+let policies = new Map<string, ShopPolicy>();
+let suggestedShop = '';
+let editing: Bill | null = null;
+let confirmingDelivery = false;
+let selectedImage: Blob | null = null;
 let reviewUrl: string | null = null;
 let savedUrl: string | null = null;
 let draftId: string | null = null;
@@ -46,13 +55,26 @@ function setGroup(id: string, visible: boolean): void {
 }
 
 function updatePolicyFields(): void {
-  setGroup('return-days-field', returnType.value === 'days');
+  setGroup('return-days-field', returnType.value === 'days' || returnType.value === 'delivery');
+  setGroup('return-months-field', returnType.value === 'months');
+  setGroup('delivery-field', returnType.value === 'delivery');
+  deliveryDate.required = confirmingDelivery && returnType.value === 'delivery';
+  deliveryDate.max = today();
+  deliveryDate.min = byId<HTMLInputElement>('purchase-date').value;
+  const policy = policies.get(shopKey(shop.value));
+  suggestion.hidden = !policy || returnType.value !== 'unknown';
+  suggestion.textContent = policy ? 'Use saved policy · ' + describePeriod(policy) : '';
+  byId('policy-help').hidden = returnType.value !== 'unknown';
   setGroup('return-date-field', returnType.value === 'date');
   setGroup('warranty-duration-field', warrantyType.value === 'duration');
   setGroup('warranty-date-field', warrantyType.value === 'date');
 }
 
 function clearDraft(): void {
+  reader.stop();
+  suggestedShop = '';
+  confirmingDelivery = false;
+  editing = null;
   imageCheck += 1;
   selectedImage = null;
   draftId = null;
@@ -86,15 +108,23 @@ function showBill(bill: Bill): void {
   const returnPolicy = bill.returnPolicy;
   const warranty = bill.warranty;
   const unit = warranty.kind === 'duration' && warranty.length === 1 ? warranty.unit.slice(0, -1) : '';
+  const period = shopPolicy(returnPolicy);
   const rows = [
     ['Purchase date', bill.purchaseDate ? displayDate(bill.purchaseDate) : 'Unknown'],
     ['Amount', displayAmount(bill)],
     ['Return policy', returnPolicy.kind === 'date' ? displayDate(returnPolicy.date)
-      : returnPolicy.kind === 'days' ? returnPolicy.days + ' days from purchase' : 'Unknown'],
+      : period ? describePeriod(period) : 'Unknown'],
     ['Warranty', warranty.kind === 'date' ? displayDate(warranty.date)
       : warranty.kind === 'duration' ? warranty.length + ' ' + (unit || warranty.unit) + ' from purchase'
       : warranty.kind === 'none' ? 'No warranty' : 'Unknown'],
   ];
+  if (returnPolicy.kind === 'delivery') {
+    rows.push(['Delivery', returnPolicy.deliveryDate ? displayDate(returnPolicy.deliveryDate) : 'Waiting for delivery']);
+  }
+  byId('edit-bill').onclick = () => editBill(bill, false);
+  const mark = byId<HTMLButtonElement>('mark-delivered');
+  mark.hidden = returnPolicy.kind !== 'delivery' || !!returnPolicy.deliveryDate;
+  mark.onclick = () => editBill(bill, true);
   const details = byId('bill-details');
   details.replaceChildren();
   for (const [label, value] of rows) {
@@ -110,9 +140,42 @@ function showBill(bill: Bill): void {
   showScreen('details');
 }
 
+function editBill(bill: Bill, markDelivered: boolean): void {
+  clearDraft();
+  editing = bill;
+  confirmingDelivery = markDelivered;
+  draftId = bill.id;
+  selectedImage = bill.image;
+  reviewUrl = URL.createObjectURL(bill.image);
+  reviewImage.src = reviewUrl;
+  shop.value = bill.shop;
+  byId<HTMLInputElement>('purchase-date').value = bill.purchaseDate ?? '';
+  byId<HTMLInputElement>('amount').value = bill.amount ?? '';
+  byId<HTMLInputElement>('currency').value = bill.currency ?? '';
+  const policy = bill.returnPolicy;
+  returnType.value = policy.kind;
+  if (policy.kind === 'days' || policy.kind === 'delivery') {
+    byId<HTMLInputElement>('return-days').value = String(policy.days);
+  }
+  if (policy.kind === 'months') byId<HTMLInputElement>('return-months').value = String(policy.months);
+  if (policy.kind === 'date') byId<HTMLInputElement>('return-date').value = policy.date;
+  if (policy.kind === 'delivery') deliveryDate.value = markDelivered ? today() : policy.deliveryDate ?? '';
+  const warranty = bill.warranty;
+  warrantyType.value = warranty.kind;
+  if (warranty.kind === 'duration') {
+    byId<HTMLInputElement>('warranty-length').value = String(warranty.length);
+    byId<HTMLSelectElement>('warranty-unit').value = warranty.unit;
+  }
+  if (warranty.kind === 'date') byId<HTMLInputElement>('warranty-date').value = warranty.date;
+  updatePolicyFields();
+  showScreen('review');
+  if (markDelivered) deliveryDate.focus();
+}
+
 async function refreshLibrary(message = ''): Promise<void> {
   try {
     const bills = await listBills();
+    policies = await listPolicies();
     bills.sort((left, right) => right.savedAt - left.savedAt);
     billList.replaceChildren();
     libraryStatus.textContent = message || (bills.length === 0 ? 'No bills yet.' : '');
@@ -129,7 +192,13 @@ async function refreshLibrary(message = ''): Promise<void> {
       button.textContent = 'View bill';
       button.setAttribute('aria-label', 'View bill from ' + heading.textContent);
       button.addEventListener('click', () => showBill(bill));
-      item.append(heading, summary, button);
+      item.append(heading, summary);
+      if (bill.returnPolicy.kind === 'delivery' && !bill.returnPolicy.deliveryDate) {
+        const status = document.createElement('p');
+        status.textContent = 'Waiting for delivery';
+        item.append(status);
+      }
+      item.append(button);
       billList.append(item);
     }
   } catch {
@@ -156,6 +225,7 @@ async function chooseImage(picker: HTMLInputElement, replacing: boolean): Promis
       draftId = crypto.randomUUID();
       showScreen('review');
     }
+    reader.start(file);
   } catch (cause) {
     if (check === imageCheck) {
       error.textContent = cause instanceof Error ? cause.message : 'The image could not be opened.';
@@ -187,7 +257,33 @@ for (const back of document.querySelectorAll('[data-back]')) {
 }
 imagePicker.addEventListener('change', () => void chooseImage(imagePicker, false));
 replacementPicker.addEventListener('change', () => void chooseImage(replacementPicker, true));
-returnType.addEventListener('change', updatePolicyFields);
+shop.addEventListener('input', () => {
+  if (suggestedShop && suggestedShop !== shopKey(shop.value)) {
+    suggestedShop = '';
+    returnType.value = 'unknown';
+    byId<HTMLInputElement>('return-days').value = '';
+    byId<HTMLInputElement>('return-months').value = '';
+  }
+  updatePolicyFields();
+});
+byId('purchase-date').addEventListener('input', () => {
+  deliveryDate.min = byId<HTMLInputElement>('purchase-date').value;
+});
+suggestion.addEventListener('click', () => {
+  const key = shopKey(shop.value);
+  const policy = policies.get(key);
+  if (!policy || returnType.value !== 'unknown') return;
+  suggestedShop = key;
+  returnType.value = policy.kind;
+  if (policy.kind === 'months') byId<HTMLInputElement>('return-months').value = String(policy.months);
+  else byId<HTMLInputElement>('return-days').value = String(policy.days);
+  updatePolicyFields();
+  returnType.focus();
+});
+returnType.addEventListener('change', () => {
+  suggestedShop = '';
+  updatePolicyFields();
+});
 warrantyType.addEventListener('change', updatePolicyFields);
 byId('view-preview').addEventListener('click', () => openViewer(reviewUrl));
 byId('view-saved').addEventListener('click', () => openViewer(savedUrl));
@@ -206,11 +302,16 @@ form.addEventListener('submit', async (event) => {
   }
 
   saving = true;
+  reader.stop();
   imageCheck += 1;
   saveButton.disabled = true;
   saveButton.textContent = 'Saving bill…';
   try {
-    await saveBill({ ...details, image: selectedImage, id: draftId, savedAt: Date.now() });
+    const oldPeriod = editing && shopPolicy(editing.returnPolicy);
+    const newPeriod = shopPolicy(details.returnPolicy);
+    const remember = !editing || shopKey(editing.shop) !== shopKey(details.shop)
+      || !oldPeriod || !newPeriod || describePeriod(oldPeriod) !== describePeriod(newPeriod);
+    await saveBill({ ...details, image: selectedImage, id: draftId, savedAt: editing?.savedAt ?? Date.now() }, remember);
     clearDraft();
     showScreen('library');
     await refreshLibrary('Bill saved.');

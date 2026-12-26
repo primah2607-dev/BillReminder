@@ -1,4 +1,35 @@
-export type ReturnPolicy = { kind: 'unknown' } | { kind: 'days'; days: number } | { kind: 'date'; date: string };
+export type ShopPolicy =
+  | { kind: 'days'; days: number }
+  | { kind: 'months'; months: number }
+  | { kind: 'delivery'; days: number };
+export type ReturnPolicy =
+  | Exclude<ShopPolicy, { kind: 'delivery' }>
+  | { kind: 'delivery'; days: number; deliveryDate: string | null }
+  | { kind: 'unknown' }
+  | { kind: 'date'; date: string };
+
+export function shopKey(name: string): string {
+  return name.trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+export function shopPolicy(policy: ReturnPolicy): ShopPolicy | undefined {
+  if (policy.kind === 'unknown' || policy.kind === 'date') return;
+  if (policy.kind === 'delivery') return { kind: 'delivery', days: policy.days };
+  return policy;
+}
+
+export function describePeriod(policy: ShopPolicy): string {
+  const count = policy.kind === 'months' ? policy.months : policy.days;
+  const unit = policy.kind === 'months' ? 'month' : 'day';
+  const start = policy.kind === 'delivery' ? 'delivery' : 'purchase';
+  return count + ' ' + unit + (count === 1 ? '' : 's') + ' from ' + start;
+}
+
+export function today(): string {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
 export type Warranty =
   | { kind: 'unknown' | 'none' }
   | { kind: 'duration'; length: number; unit: 'days' | 'months' | 'years' }
@@ -19,7 +50,7 @@ export interface Bill extends BillDetails {
   image: Blob;
 }
 
-function calendarDate(value: string): string | null {
+export function calendarDate(value: string): string | null {
   if (!value) return null;
   const date = new Date(value + 'T00:00:00Z');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(date.getTime()) ||
@@ -62,6 +93,25 @@ export function readBillDetails(form: FormData): BillDetails {
         days: wholeNumber(text('returnDays'), 0, 'Enter the return period in whole days.'),
       };
       break;
+    case 'months':
+      returnPolicy = {
+        kind: 'months',
+        months: wholeNumber(text('returnMonths'), 1, 'Enter the return period in whole months.'),
+      };
+      break;
+    case 'delivery': {
+      const deliveryDate = calendarDate(text('deliveryDate'));
+      if (deliveryDate && deliveryDate > today()) throw new Error('Delivery cannot be in the future.');
+      if (deliveryDate && purchaseDate && deliveryDate < purchaseDate) {
+        throw new Error('Delivery cannot be before purchase.');
+      }
+      returnPolicy = {
+        kind: 'delivery',
+        days: wholeNumber(text('returnDays'), 0, 'Enter the return period in whole days.'),
+        deliveryDate,
+      };
+      break;
+    }
     case 'date':
       returnPolicy = { kind: 'date', date: requiredDate(text('returnDate'), 'Enter the last return date.') };
       break;

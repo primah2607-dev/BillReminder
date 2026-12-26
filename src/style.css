@@ -60,6 +60,8 @@ fieldset {
   padding: 0.65rem;
 }
 fieldset .field, fieldset .field-pair { margin-top: 0.65rem; }
+fieldset p, fieldset button { margin-bottom: 0.75rem; }
+#reading-status:empty { display: none; }
 form, .review-layout, .preview { display: grid; gap: 1rem; }
 .preview { align-content: start; }
 .preview input { margin-top: -0.65rem; }
