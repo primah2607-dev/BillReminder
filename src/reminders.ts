@@ -2,6 +2,7 @@ import { today, type Bill } from './bills';
 import { calendarFile, reminders } from './calendar';
 import { addCalendar, deadlines, deadlineLabel, type DeadlineKind, type Deadlines } from './deadlines';
 import { recordExport } from './storage';
+import { calendarSetup, googleCalendarId, googleEventLink } from './google-calendar';
 
 const kinds = ['return', 'warranty'] as const;
 
@@ -23,6 +24,7 @@ function calendarAction(
   date: string,
   displayDate: (date: string) => string,
   onShared: typeof recordExport,
+  googleId: string | null,
 ) {
   const group = document.createElement('section');
   const title = document.createElement('h2');
@@ -41,6 +43,33 @@ function calendarAction(
 
   const status = paragraph('');
   status.setAttribute('role', 'status');
+  async function rememberHandoff() {
+    bill.exportedDates = { ...bill.exportedDates, [kind]: date };
+    try {
+      await onShared(bill.id, kind, date);
+    } catch {
+      status.textContent = 'Check your calendar. This browser could not remember the handoff.';
+    }
+  }
+  if (googleId) {
+    const link = document.createElement('a');
+    link.className = 'calendar-link';
+    link.href = googleEventLink(googleId, kind, date);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Add ' + kind + ' to Google Calendar';
+    link.addEventListener('click', event => {
+      if (date < today()) {
+        event.preventDefault();
+        status.textContent = 'This deadline has passed.';
+        return;
+      }
+      status.textContent = 'Check the date and both alerts in Google Calendar, then tap Save.';
+      void rememberHandoff();
+    });
+    group.append(paragraph('Google Calendar receives the deadline and a generic title. Check both alerts before saving.'), link, status);
+    return group;
+  }
   const unavailable = 'This browser can’t share calendar events. Try a compatible browser and calendar app.';
   const file = calendarFile(kind, date, today());
   if (!navigator.share || !navigator.canShare?.({ files: [file] })) {
@@ -74,12 +103,7 @@ function calendarAction(
       return;
     }
     status.textContent = 'Event shared. Open your calendar to confirm the date and alerts.';
-    bill.exportedDates = { ...bill.exportedDates, [kind]: date };
-    try {
-      await onShared(bill.id, kind, date);
-    } catch {
-      status.textContent = 'Event shared. Check your calendar. This browser could not remember the handoff.';
-    }
+    await rememberHandoff();
     button.disabled = false;
   });
   group.append(paragraph('Choose your calendar. Only the deadline, a generic title and alert times are shared.'), button, status);
@@ -94,6 +118,7 @@ export function renderDeadlines(
 ): void {
   container.replaceChildren();
   const dates = deadlines(bill);
+  const googleId = googleCalendarId();
   const warning = changedEvents(bill, dates);
   if (warning) {
     const message = paragraph(warning);
@@ -102,6 +127,12 @@ export function renderDeadlines(
   }
   for (const kind of kinds) {
     const date = dates[kind];
-    if (date) container.append(calendarAction(bill, kind, date, displayDate, onShared));
+    if (date) container.append(calendarAction(bill, kind, date, displayDate, onShared, googleId));
+  }
+  if (kinds.some(kind => dates[kind] && dates[kind] >= today())) {
+    container.append(calendarSetup(googleId, () => {
+      renderDeadlines(container, bill, displayDate, onShared);
+      container.querySelector<HTMLElement>('.calendar-link, summary')?.focus();
+    }));
   }
 }

@@ -52,9 +52,9 @@ See [the mobile design](design.md).
 
 - [x] **Calculate return and warranty deadlines.** Done when exact dates, purchase-based periods, and confirmed delivery dates produce the expected deadlines. Tests cover one calendar month, early delivery, and recalculation after edits. A pending delivery has no calculated return deadline or return alert.
 - [x] **Implement the browser handoff.** Done when one tap requests sharing of the selected all-day event, an independent parser verifies the two alerts, and tests cover missed alerts, canceled and blocked sharing, and edits after sharing.
-- [ ] **Verify the one-tap calendar action.** Done when the action creates or hands off a calendar event for the selected deadline with alerts 3 days and 1 day before, automated tests verify the event data, and the supported calendar apps are checked for both alerts.
+- [x] **Verify the one-tap calendar action.** Done when the action creates or hands off a calendar event for the selected deadline with alerts 3 days and 1 day before, automated tests verify the event data, and the supported calendar apps are checked for both alerts.
 
-See [calendar compatibility and the pending device check](implementation-plan.md#calendar-compatibility).
+See [calendar compatibility and the verified Google Calendar handoff](implementation-plan.md#calendar-compatibility).
 
 ### Milestone 4. Add PDF bills
 
@@ -69,6 +69,8 @@ See [calendar compatibility and the pending device check](implementation-plan.md
 - [ ] **Add backup download.** Done when users can download their saved records, original images, and PDFs together from the device. Tests verify the contents and each record's link to its original file.
 
 ## 5. Test
+
+Check actual notification delivery for the fictional January 2 event on December 30, 2026 and January 1, 2027 at 9 am local time. The saved event already has both alerts.
 
 The Milestone 1 browser checks ran in Chrome with a mobile viewport. Repeat the photo picker, preview, touch target, and reload checks on Android when a device is available. Milestone 2 also needs Android verification of OCR on clear and blurry photos and the delivery confirmation flow.
 

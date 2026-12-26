@@ -66,6 +66,17 @@ fieldset p, fieldset button { margin-bottom: 0.75rem; }
 .deadline:empty, #calendar-warning:empty { display: none; }
 #deadlines section { display: grid; gap: 0.6rem; margin-block: 1rem; padding-block: 1rem; border-top: 1px solid #bac6bd; }
 #deadlines button { justify-self: start; }
+.calendar-link {
+  justify-self: start;
+  padding: 0.75rem 1rem;
+  border-radius: 0.65rem;
+  background: #145848;
+  color: white;
+  font-weight: 650;
+  text-decoration: none;
+}
+.calendar-setup summary { cursor: pointer; min-height: 3rem; color: #145848; font-weight: 650; }
+.calendar-setup { margin-bottom: 1rem; }
 #calendar-warning, .calendar-warning { color: #854400; }
 form, .review-layout, .preview { display: grid; gap: 1rem; }
 .preview { align-content: start; }

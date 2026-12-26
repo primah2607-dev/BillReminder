@@ -137,3 +137,38 @@ test('reports a blocked share even when the browser advertises support', async (
   await expect(page.locator('#deadlines')).toContainText('The browser blocked calendar sharing.');
   await expect(page.getByRole('button', { name: 'Add return to calendar' })).toBeEnabled();
 });
+
+test('uses a separate Google calendar after one-time setup and keeps bill data out of its link', async ({ page }) => {
+  const testId = 'fictional-bill-2027@group.calendar.google.com';
+  await review(page);
+  await page.locator('#return-type').selectOption('days');
+  await page.locator('#return-days').fill('15');
+  await page.locator('#warranty-type').selectOption('date');
+  await page.locator('#warranty-date').fill('2027-12-31');
+  await saveAndOpen(page);
+  await page.getByText('Google Calendar setup', { exact: true }).click();
+  await page.getByLabel('Calendar ID').fill('invalid');
+  await page.getByRole('button', { name: 'Use this calendar' }).click();
+  await expect(page.locator('.calendar-setup .error')).toContainText('separate Google calendar');
+  await page.getByLabel('Calendar ID').fill(testId);
+  await page.getByRole('button', { name: 'Use this calendar' }).click();
+  await page.reload();
+  await page.getByRole('button', { name: 'View bill from Paper Comet Goods' }).click();
+
+  const link = page.getByRole('link', { name: 'Add return to Google Calendar' });
+  const url = new URL((await link.getAttribute('href'))!);
+  expect(url.origin).toBe('https://calendar.google.com');
+  expect(url.pathname).toBe('/calendar/u/0/r/eventedit');
+  expect(Object.fromEntries(url.searchParams)).toEqual({
+    action: 'TEMPLATE', text: 'Return deadline', dates: '20270330/20270331', src: testId,
+  });
+  const warranty = new URL((await page.getByRole('link', { name: 'Add warranty to Google Calendar' }).getAttribute('href'))!);
+  expect(warranty.searchParams.get('text')).toBe('Warranty deadline');
+  expect(warranty.searchParams.get('dates')).toBe('20271231/20280101');
+  await page.getByText('Google Calendar setup', { exact: true }).click();
+  await page.getByRole('button', { name: 'Forget calendar' }).click();
+  await expect(link).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('button', { name: 'View bill from Paper Comet Goods' }).click();
+  await expect(link).toHaveCount(0);
+});
