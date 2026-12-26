@@ -42,6 +42,16 @@ The independent parser verified both offsets. A simulated share target received 
 
 **Pending device check.** A candidate is Safari on iPhone with CalAction and Apple Calendar. The developer lists ICS support through the share sheet. Verify that the browser can share the event, the calendar receives it, and both alerts survive. Record the device, versions, and confirmation steps before claiming support. [CalAction listing](https://apps.apple.com/us/app/calaction/id6760361082)
 
+### Android phone check
+
+Use [the local test page](../tests/phone-calendar.html) to exercise the same sharing button as a saved bill. It creates a fictional return deadline seven days from the phone's local date and leaves the saved bill library alone.
+
+1. Run the development server on the computer with `npm run dev`. Use the printed local port. For the example below it is 5173.
+2. Connect the Android phone over USB, enable USB debugging and accept the computer's prompt on the unlocked phone. Check that `adb devices` lists it as `device`. Run `adb reverse tcp:5173 tcp:5173` to forward the local server to the phone. [Android device setup](https://developer.android.com/studio/run/device) · [Local server forwarding](https://developer.android.com/develop/ui/views/layout/webapps/access-local-server)
+3. Open `http://localhost:5173/tests/phone-calendar.html` in Chrome on the phone. Tap **Add return to calendar** once. If Chrome blocks sharing or Google Calendar is absent from the chooser, record that outcome.
+4. If Google Calendar opens, save the event. Reopen **Return deadline**, select **Edit** and inspect its notifications before changing any settings. Check that the event is on the correct date and that both alerts match the test page. Record the phone, Android, Chrome and Calendar versions, extra steps, and which alerts survived. [Google Calendar notification settings](https://support.google.com/calendar/answer/37242?co=GENIE.Platform%3DAndroid&hl=en)
+5. In Test, check actual notification delivery on the two scheduled days. Remove the test event when finished and disconnect the forwarding with `adb reverse --remove tcp:5173`.
+
 ## Build test matrix
 
 Use generated or handwritten bills for made-up shops, such as Fern Kite Outfitters. All fixtures and screenshots use fictional data.

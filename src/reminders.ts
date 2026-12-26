@@ -17,7 +17,13 @@ function paragraph(text: string): HTMLParagraphElement {
   return element;
 }
 
-function calendarAction(bill: Bill, kind: DeadlineKind, date: string, displayDate: (date: string) => string) {
+function calendarAction(
+  bill: Bill,
+  kind: DeadlineKind,
+  date: string,
+  displayDate: (date: string) => string,
+  onShared: typeof recordExport,
+) {
   const group = document.createElement('section');
   const title = document.createElement('h2');
   title.textContent = kind === 'return' ? 'Return deadline' : 'Warranty deadline';
@@ -70,7 +76,7 @@ function calendarAction(bill: Bill, kind: DeadlineKind, date: string, displayDat
     status.textContent = 'Event shared. Open your calendar to confirm the date and alerts.';
     bill.exportedDates = { ...bill.exportedDates, [kind]: date };
     try {
-      await recordExport(bill.id, kind, date);
+      await onShared(bill.id, kind, date);
     } catch {
       status.textContent = 'Event shared. Check your calendar. This browser could not remember the handoff.';
     }
@@ -80,7 +86,12 @@ function calendarAction(bill: Bill, kind: DeadlineKind, date: string, displayDat
   return group;
 }
 
-export function renderDeadlines(container: HTMLElement, bill: Bill, displayDate: (date: string) => string): void {
+export function renderDeadlines(
+  container: HTMLElement,
+  bill: Bill,
+  displayDate: (date: string) => string,
+  onShared = recordExport,
+): void {
   container.replaceChildren();
   const dates = deadlines(bill);
   const warning = changedEvents(bill, dates);
@@ -91,6 +102,6 @@ export function renderDeadlines(container: HTMLElement, bill: Bill, displayDate:
   }
   for (const kind of kinds) {
     const date = dates[kind];
-    if (date) container.append(calendarAction(bill, kind, date, displayDate));
+    if (date) container.append(calendarAction(bill, kind, date, displayDate, onShared));
   }
 }

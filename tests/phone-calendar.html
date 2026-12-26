@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BillReminder calendar test</title>
+    <link rel="stylesheet" href="../src/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Calendar test</h1>
+      <p>Fictional bill from Paper Comet Goods. The return deadline is seven days from today.</p>
+      <div id="deadlines"></div>
+      <p>If your calendar opens, save the event and check its notification settings. Look for both dates shown above before making any changes.</p>
+      <script type="module">
+        import { today } from '../src/bills.ts';
+        import { renderDeadlines } from '../src/reminders.ts';
+
+        const bill = {
+          id: 'calendar-test',
+          shop: 'Paper Comet Goods',
+          purchaseDate: today(),
+          amount: null,
+          currency: null,
+          returnPolicy: { kind: 'days', days: 7 },
+          warranty: { kind: 'none' },
+        };
+        const format = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
+        const displayDate = date => format.format(new Date(date + 'T00:00:00Z'));
+        // Keep the synthetic bill out of the user's saved library.
+        renderDeadlines(document.getElementById('deadlines'), bill, displayDate, async () => {});
+      </script>
+    </main>
+  </body>
+</html>
