@@ -91,6 +91,19 @@ Show the saved-policy option only when a policy exists for the same reviewed sho
 
 Warranty options are **No warranty**, **Duration from purchase**, **Exact end date**, and **Unknown**. Show the fields relevant to the selected option. Effective dates always reflect the current form values.
 
+### Editing a bill and confirming delivery
+
+Use **Edit bill** on the saved bill to reopen the review form. Offer **Days from purchase**, **Months from purchase**, **Days from delivery**, and **Exact last return date**. When a shop policy is suggested, show the whole rule, such as “7 days from delivery.”
+
+For an order awaiting delivery, show the following in the list and details.
+
+> **Paper Comet Goods**<br>
+> Return · 7 days from delivery<br>
+> Waiting for delivery<br>
+> **Mark as delivered** · **Edit bill**
+
+**Mark as delivered** opens an editable date field labeled **Actual delivery date**, initially set to today. Save only after confirmation. The user can correct the date later through **Edit bill**. Keep any independent warranty action available.
+
 ## Bill details and calendar
 
 ```text
@@ -109,7 +122,7 @@ Warranty deadline
 [ Add warranty to calendar         ]
 ```
 
-Use a separate action for each known current or future deadline. State that the calendar receives the deadline and a generic title. For a reminder time already passed, show which alert time has passed before the user launches the action. On return from an external calendar, acknowledge the handoff only. Show the saved state only when the calendar can confirm it.
+Use a separate action for each known current or future deadline. State that the calendar receives the deadline and a generic title. For a reminder time already passed, show which alert time has passed before the user launches the action. On return from an external calendar, acknowledge the handoff only. If an edit changes a deadline already sent to the calendar, prompt the user to check the old event and update it. Show the saved state only when the calendar can confirm it.
 
 The **Add to calendar** action in this sketch assumes the compatibility gate passes. If it fails, take the result and options to the user in Build Milestone 3. An approved export fallback uses **Download calendar event**, reports the file download, and guides the user to check both notifications after importing. See [the calendar compatibility gate](implementation-plan.md#calendar-compatibility).
 
@@ -123,4 +136,4 @@ The **Add to calendar** action in this sketch assumes the compatibility gate pas
 - Use a 16-pixel system sans-serif for body text and fields, 24 pixels for screen titles, and a 48-pixel minimum touch target. Primary actions use white on dark green. Use plain language and text for deadline states.
 - Use visible labels, native form controls where possible, and a visible keyboard focus ring. Keep keyboard order aligned with the layout. When leaving a screen, move focus to the destination heading. A photo viewer returns focus to its opener when closed.
 - Reserve inline space for validation. Announce OCR, save, export, and search result changes without shifting focus. Ensure that every action and status stays reachable at 200% zoom and with an on-screen keyboard.
-- Start Build Milestone 1 with the image picker, preview, manual review, and local save. Add OCR and remembered policies in Milestone 2, deadlines and calendar in Milestone 3, and list ordering, search, and backup in Milestone 4.
+- Start Build Milestone 1 with the image picker, preview, manual review, and local save. Add OCR, remembered policies, editing, and delivery confirmation in Milestone 2, deadlines and calendar in Milestone 3, and list ordering, search, and backup in Milestone 4.

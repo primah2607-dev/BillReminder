@@ -41,14 +41,16 @@ See [the mobile design](design.md).
 - [x] **Add a photo or screenshot and a review form.** Done when users can select a bill image, preview it, and review or edit the bill fields before saving.
 - [x] **Save locally.** Done when a reviewed bill and its image survive a reload on the same device, and tests cover saving and validation.
 
-### Milestone 2. Read bills and remember shop periods
+### Milestone 2. Read and edit bills, remember policies, and record delivery
 
 - [ ] **Extract visible fields on-device.** Done when tests with made-up bills verify extraction of the shop, purchase date, amount, and return period when shown, and the review flow handles unreadable or missing values.
-- [ ] **Ask for and remember missing return periods.** Done when the user can confirm a period, later bills from the same shop offer that value for review, and tests verify that periods are never guessed or carried over from a different shop.
+- [ ] **Ask for and remember missing return periods.** Done when the user can enter an exact deadline, days or calendar months from purchase, or days from delivery. Tests verify that a saved shop suggestion includes the unit and starting point, requires confirmation, and never copies a date from another bill.
+- [ ] **Edit saved bills.** Done when the user can reopen a bill, correct its details, and save changes to the same record. Tests cover older bills, cancellation, failed saves, and persistence after reload.
+- [ ] **Mark a bill as delivered.** Done when a delivery-based policy can be saved as **Waiting for delivery**. The user can confirm or correct the actual delivery date later. Tests verify that an estimated date never starts the return window.
 
 ### Milestone 3. Calculate deadlines and add reminders
 
-- [ ] **Calculate return and warranty deadlines.** Done when reviewed inputs produce the last return date and, when applicable, the warranty deadline, with tests covering the date rules agreed in Plan.
+- [ ] **Calculate return and warranty deadlines.** Done when exact dates, purchase-based periods, and confirmed delivery dates produce the expected deadlines. Tests cover one calendar month, early delivery, and recalculation after edits. A pending delivery has no calculated return deadline or return alert.
 - [ ] **Add the one-tap calendar action.** Done when the action creates or hands off a calendar event for the selected deadline with alerts 3 days and 1 day before, automated tests verify the event data, and the supported calendar apps are checked for both alerts.
 
 ### Milestone 4. Organize, search, and back up bills

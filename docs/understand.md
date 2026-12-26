@@ -19,10 +19,11 @@ The website has no login or server for bill data. Adding a calendar event and do
 
 | Topic | First-version behavior |
 | --- | --- |
-| Return dates | Use an explicit deadline on the bill when available. For a policy stated in days, count the day after purchase as day one. Show the result for review. |
+| Return dates | Use a confirmed exact deadline when available. Otherwise count days from purchase or actual delivery according to the policy, starting with the next day as day one. For calendar months from purchase, use the same day of the target month or its last day if shorter. Show the result for review. |
+| Delivery | If a return window starts at delivery, save the bill while waiting. The shopper can mark it delivered and confirm the actual date, then edit it later. An estimated delivery date never starts the window. |
 | Unknown dates | Let the shopper save a bill with an unknown deadline. Enable the calendar action once there is a known deadline. |
 | Warranties | Let the shopper enter or correct a warranty duration or an explicit end date during review. Calculate a deadline only when the required information is present. |
 | Shop matching | Suggest a saved policy only for the same reviewed shop name, ignoring case and extra spaces. Leave differently spelled names for the shopper to resolve. |
 | Calendar | Use Android with Chrome and Google Calendar as the initial planning target. In Plan, verify that the calendar flow can preserve both alerts and document what happens when one alert time has already passed. |
 
-Codex selected these defaults after the user asked to continue. Calendar compatibility is a condition to verify in Plan.
+Codex selected the initial defaults after the user asked to continue. After Build Milestone 1, the user added calendar-month returns, delivery-based periods, and editing saved bills. The [implementation plan](implementation-plan.md) covers these cases and the calendar compatibility check.
